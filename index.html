@@ -1,143 +1,146 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Crayv'n Crumbs</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
-
 <style>
-body{margin:0;font-family:sans-serif;background:#fafafa}
+body {margin:0;font-family:sans-serif;background:#faf7f4;}
 
-/* HEADER */
-header{
+header {
 display:flex;
 justify-content:space-between;
+padding:20px;
+background:white;
+box-shadow:0 2px 10px rgba(0,0,0,0.05);
 align-items:center;
-padding:15px 20px;
-background:#fff;
-position:sticky;
-top:0;
-z-index:1000;
 }
 
-.logo{
-font-family:'Pacifico',cursive;
-color:#b57edc;
-font-size:24px;
-}
+.logo {font-size:30px;font-weight:bold;color:#7c5cff;}
 
-.icons span{
-font-size:22px;
-margin-left:15px;
+.cart-btn {
 cursor:pointer;
+font-size:28px;
+margin-left:15px;
 position:relative;
 }
 
-.cart-count{
+.cart-count {
 position:absolute;
-top:-6px;
-right:-8px;
+top:-8px;
+right:-10px;
 background:red;
-color:#fff;
+color:white;
+font-size:12px;
+padding:3px 6px;
 border-radius:50%;
-font-size:10px;
-padding:2px 5px;
 }
 
-/* SEARCH */
-#searchBar{
-display:none;
-padding:10px;
-border:1px solid #ccc;
-width:90%;
-margin:10px auto;
-border-radius:8px;
-}
-
-/* HERO */
-.hero{
-height:60vh;
-background:url('cake1.jpg') center/cover;
+.hero {
+height:90vh;
 display:flex;
-align-items:center;
+flex-direction:column;
 justify-content:center;
+align-items:center;
+color:white;
 text-align:center;
+background-size:cover;
+position:relative;
 }
 
-.hero h1{
-color:#b57edc;
-font-size:36px;
-background:rgba(255,255,255,0.7);
-padding:10px 20px;
-border-radius:10px;
-}
-
-/* PRODUCTS */
-.section{padding:20px}
-.grid{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-gap:15px;
-}
-
-.card{
-background:#fff;
-padding:10px;
-border-radius:12px;
-text-align:center;
-box-shadow:0 4px 10px rgba(0,0,0,0.1);
-}
-
-.card img{
+.hero::before {
+content:"";
+position:absolute;
 width:100%;
-height:120px;
+height:100%;
+background:rgba(0,0,0,0.4);
+}
+
+.hero h1, .hero p {position:relative;z-index:1;}
+
+.section {padding:50px;}
+
+.grid {
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+}
+
+.card {
+background:white;
+border-radius:15px;
+padding:15px;
+text-align:center;
+box-shadow:0 5px 15px rgba(0,0,0,0.05);
+}
+
+.card img {
+width:100%;
+height:200px;
 object-fit:cover;
 border-radius:10px;
 }
 
-.card button{
-margin-top:5px;
-padding:5px 10px;
+button {
+padding:10px;
+margin-top:10px;
 cursor:pointer;
+background:#7c5cff;
+color:white;
+border:none;
+border-radius:8px;
 }
 
-/* CART */
-.cart{
+#cart {
 position:fixed;
-right:-100%;
+right:-400px;
 top:0;
-width:300px;
+width:350px;
 height:100%;
-background:#fff;
-box-shadow:-5px 0 10px rgba(0,0,0,0.2);
+background:white;
+box-shadow:-5px 0 15px rgba(0,0,0,0.1);
 padding:20px;
 transition:0.3s;
-z-index:2000;
 overflow:auto;
+z-index:999;
 }
 
-.cart.active{right:0}
+#cart.open {right:0;}
 
-.close{
-float:right;
-cursor:pointer;
-font-size:20px;
-}
+.delivery {background:#f4e3d7;padding:50px;text-align:center;}
 
-/* REVIEW */
-.review{
-padding:20px;
-background:#fff;
-margin:20px;
+.review-card {
+background:white;
+padding:15px;
 border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.05);
+margin-bottom:10px;
 }
 
-.review textarea{width:100%;height:80px}
-.review input{width:100%;margin-bottom:10px}
-.review button{padding:8px 15px;background:#b57edc;color:#fff;border:none}
+.floating-buttons {
+position:fixed;
+bottom:20px;
+right:20px;
+display:flex;
+flex-direction:column;
+gap:10px;
+z-index:999;
+}
 
+.floating-buttons a {
+background:#7c5cff;
+color:white;
+padding:12px;
+border-radius:50%;
+text-decoration:none;
+}
+
+@media(max-width:768px){
+.hero h1 {font-size:32px;}
+.hero p {font-size:16px;}
+.section {padding:20px;}
+.grid {grid-template-columns:1fr;}
+.logo {font-size:22px;}
+}
 </style>
 </head>
 
@@ -145,141 +148,194 @@ border-radius:10px;
 
 <header>
 <div class="logo">Crayv'n Crumbs</div>
-<div class="icons">
-<span onclick="toggleSearch()">🔍</span>
-<span onclick="toggleCart()">🛒<span id="count" class="cart-count">0</span></span>
+
+<div>
+<span class="cart-btn" onclick="toggleSearch()">🔍</span>
+<span class="cart-btn" onclick="toggleCart()">
+🛒
+<span id="cartCount" class="cart-count">0</span>
+</span>
 </div>
 </header>
 
-<input id="searchBar" placeholder="Search products...">
+<div id="searchBox" style="display:none;padding:10px;text-align:center;">
+<input id="searchInput" placeholder="Search desserts..." onkeyup="searchProducts()" style="width:80%;padding:10px;">
+</div>
 
-<div class="hero">
+<div class="hero" id="hero">
 <h1>Crayv'n Crumbs</h1>
+<p>Luxury handmade desserts 💜</p>
 </div>
 
 <!-- PRODUCTS -->
 <div class="section">
-<h2>Brownies</h2>
+<h2>Our Desserts</h2>
 <div class="grid">
 
-<div class="card"><img src="brownie1.jpg"><h4>Box of 4</h4><p>Rich chocolate delight</p><p>680</p><button onclick="add('Box 4',680)">Add</button></div>
+<div class="card"><img src="brownie1.jpg"><h3>Brownie Box (4)</h3><p>Rich, fudgy brownies crafted with premium chocolate.</p><p><strong>Rs 680</strong></p><button onclick="add('Brownie 4',680)">Add</button></div>
 
-<div class="card"><img src="brownie2.jpg"><h4>Box of 6</h4><p>Fudgy premium taste</p><p>1020</p><button onclick="add('Box 6',1020)">Add</button></div>
+<div class="card"><img src="brownie2.jpg"><h3>Brownie Box (6)</h3><p>Perfectly baked for a soft center and indulgent taste.</p><p><strong>Rs 1020</strong></p><button onclick="add('Brownie 6',1020)">Add</button></div>
 
-<div class="card"><img src="brownie3.jpg"><h4>Box of 8</h4><p>Perfect for sharing</p><p>1360</p><button onclick="add('Box 8',1360)">Add</button></div>
+<div class="card"><img src="plain1.jpg"><h3>Plain Tea Cake</h3><p>Soft, buttery cake with a delicate homemade aroma.</p><p><strong>Rs 500</strong></p><button onclick="add('Tea Cake',500)">Add</button></div>
 
-<div class="card"><img src="brownie4.jpg"><h4>Box of 10</h4><p>Party favorite</p><p>1690</p><button onclick="add('Box 10',1690)">Add</button></div>
+<div class="card"><img src="marble1.jpg"><h3>Marble Cake</h3><p>A rich blend of chocolate and vanilla in every bite.</p><p><strong>Rs 600</strong></p><button onclick="add('Marble Cake',600)">Add</button></div>
 
-<div class="card"><img src="brownie5.jpg"><h4>Box of 12</h4><p>Ultimate indulgence</p><p>1990</p><button onclick="add('Box 12',1990)">Add</button></div>
-
-</div>
-
-<h2>Tea Cakes</h2>
-<div class="grid">
-
-<div class="card"><img src="cake1.jpg"><h4>Plain Small</h4><p>Soft buttery slices</p><p>500</p><button onclick="add('Cake Small',500)">Add</button></div>
-
-<div class="card"><img src="cake2.jpg"><h4>Plain Large</h4><p>Classic rich taste</p><p>1000</p><button onclick="add('Cake Large',1000)">Add</button></div>
-
-<div class="card"><img src="cake3.jpg"><h4>Marble Cake</h4><p>Chocolate swirl delight</p><p>1200</p><button onclick="add('Marble',1200)">Add</button></div>
-
-</div>
-
-<h2>Khatai</h2>
-<div class="grid">
-
-<div class="card"><img src="khatai1.jpg"><h4>Plain 1KG</h4><p>Traditional melt-in-mouth</p><p>2500</p><button onclick="add('Khatai 1KG',2500)">Add</button></div>
-
-<div class="card"><img src="khatai2.jpg"><h4>Plain 1/2KG</h4><p>Classic flavor</p><p>1250</p><button onclick="add('Khatai Half',1250)">Add</button></div>
-
-<div class="card"><img src="khatai3.jpg"><h4>Almond 1KG</h4><p>Crunchy almond delight</p><p>3000</p><button onclick="add('Almond 1KG',3000)">Add</button></div>
-
-<div class="card"><img src="khatai4.jpg"><h4>Almond 1/2KG</h4><p>Premium nutty taste</p><p>1500</p><button onclick="add('Almond Half',1500)">Add</button></div>
+<div class="card"><img src="khatai1.jpg"><h3>Khatai (1KG)</h3><p>Traditional melt-in-mouth cookies with a rich flavor.</p><p><strong>Rs 2500</strong></p><button onclick="add('Khatai 1KG',2500)">Add</button></div>
 
 </div>
 </div>
 
-<!-- CART -->
-<div class="cart" id="cart">
-<span class="close" onclick="toggleCart()">✖</span>
-<h3>Your Cart</h3>
-<ul id="items"></ul>
-<p>Total: Rs <span id="total">0</span></p>
-
-<input id="name" placeholder="Name">
-<input id="phone" placeholder="Phone">
-<textarea id="address" placeholder="Address"></textarea>
-<input type="date" id="date">
-
-<button onclick="order()">Checkout</button>
-
-<p>IBAN: PK55 MEZN 0028010104563491</p>
-<p>Account Holder: TAHIRA BIBI</p>
-<p>Please share screenshots of payments along with order details.</p>
+<div class="delivery">
+<h2>Next Day Delivery</h2>
+<p>For khatais, order one day before. Brownies & cakes available same day.</p>
 </div>
 
 <!-- REVIEWS -->
-<div class="review">
-<h3>Customer Reviews ⭐</h3>
-<input id="rname" placeholder="Name">
-<textarea id="rtext" placeholder="Write review"></textarea>
-<button onclick="review()">Submit</button>
+<div class="section">
+<h2>Customer Reviews ⭐</h2>
+
+<input id="reviewName" placeholder="Your Name"><br><br>
+
+<select id="reviewRating">
+<option>⭐</option>
+<option>⭐⭐</option>
+<option>⭐⭐⭐</option>
+<option>⭐⭐⭐⭐</option>
+<option>⭐⭐⭐⭐⭐</option>
+</select><br><br>
+
+<textarea id="reviewText" placeholder="Write your review..."></textarea><br><br>
+
+<button onclick="submitReview()">Submit Review</button>
+</div>
+
+<div class="section">
 <div id="reviews"></div>
 </div>
 
-<script>
+<!-- CART -->
+<div id="cart">
+<h2>Your Cart</h2>
+<ul id="list"></ul>
+<h3 id="total">Total Rs 0</h3>
 
+<input id="name" placeholder="Name"><br><br>
+<input id="phone" placeholder="Phone"><br><br>
+<textarea id="address" placeholder="Address"></textarea><br><br>
+<input type="date" id="date"><br><br>
+
+<button onclick="checkout()">Checkout</button>
+<button onclick="quickOrder()">Quick WhatsApp</button>
+</div>
+
+<div class="floating-buttons">
+<a href="https://wa.me/923124366560">💬</a>
+<a href="https://www.instagram.com/crayvn_crumbs/">📸</a>
+</div>
+
+<script>
 let cart=[];
+
+function add(name,price){
+cart.push({name,price,qty:1});
+render();
+}
+
+function render(){
+let list=document.getElementById('list');
 let total=0;
+list.innerHTML='';
+
+cart.forEach((item,i)=>{
+let itemTotal=item.price*item.qty;
+total+=itemTotal;
+
+list.innerHTML = list.innerHTML + `
+<li>
+${item.name} x ${item.qty} = ${itemTotal}
+<button onclick="change(${i},1)">+</button>
+<button onclick="change(${i},-1)">-</button>
+</li>`;
+});
+
+document.getElementById('total').innerText="Total Rs "+total;
+document.getElementById('cartCount').innerText = cart.length;
+}
+
+function change(i,val){
+cart[i].qty+=val;
+if(cart[i].qty<=0) cart.splice(i,1);
+render();
+}
 
 function toggleCart(){
-document.getElementById("cart").classList.toggle("active");
+document.getElementById('cart').classList.toggle('open');
 }
 
 function toggleSearch(){
-let s=document.getElementById("searchBar");
-s.style.display = s.style.display=="block"?"none":"block";
+let box=document.getElementById("searchBox");
+box.style.display = box.style.display==="none"?"block":"none";
 }
 
-function add(name,price){
-cart.push({name,price});
-total+=price;
-update();
-}
+function searchProducts(){
+let input=document.getElementById("searchInput").value.toLowerCase();
+let cards=document.querySelectorAll(".card");
 
-function update(){
-document.getElementById("count").innerText=cart.length;
-document.getElementById("total").innerText=total;
-
-let list="";
-cart.forEach((i,idx)=>{
-list+=`<li>${i.name} - ${i.price} <button onclick="remove(${idx})">x</button></li>`;
+cards.forEach(card=>{
+card.style.display = card.innerText.toLowerCase().includes(input) ? "block":"none";
 });
-document.getElementById("items").innerHTML=list;
 }
 
-function remove(i){
-total-=cart[i].price;
-cart.splice(i,1);
-update();
+function checkout(){
+let name=document.getElementById("name").value;
+let phone=document.getElementById("phone").value;
+let address=document.getElementById("address").value;
+let date=document.getElementById("date").value;
+
+let text="Order:%0A";
+
+cart.forEach(i=>{
+text+=i.name+" x "+i.qty+"%0A";
+});
+
+text+="Name:"+name+"%0APhone:"+phone+"%0AAddress:"+address+"%0A";
+if(date) text+="Date:"+date;
+
+window.open("https://wa.me/923124366560?text="+text);
 }
 
-function order(){
-let msg="Order:%0A";
-cart.forEach(i=>msg+=i.name+"-"+i.price+"%0A");
-
-msg+=`Total:${total}%0AName:${name.value}%0APhone:${phone.value}%0AAddress:${address.value}%0ADate:${date.value}`;
-
-window.open(`https://wa.me/923124366560?text=${msg}`);
+function quickOrder(){
+window.open("https://wa.me/923124366560?text=Hi I want to place an order");
 }
 
-function review(){
-let name=document.getElementById("rname").value;
-let text=document.getElementById("rtext").value;
+let reviews=[];
 
-document.getElementById("reviews").innerHTML+=`<p><b>${name}</b>: ${text}</p>`;
+function submitReview(){
+let name=document.getElementById("reviewName").value;
+let rating=document.getElementById("reviewRating").value;
+let text=document.getElementById("reviewText").value;
+
+if(!name || !text){alert("Fill all fields");return;}
+
+reviews.unshift({name,rating,text});
+renderReviews();
+
+document.getElementById("reviewName").value="";
+document.getElementById("reviewText").value="";
 }
 
+function renderReviews(){
+let container=document.getElementById("reviews");
+container.innerHTML="";
+
+reviews.forEach(r=>{
+container.innerHTML += `<div class="review-card">
+<strong>${r.name}</strong><br>
+${r.rating}<br>
+<p>${r.text}</p>
+</div>`;
+});
+}
 </script>
 
 </body>
