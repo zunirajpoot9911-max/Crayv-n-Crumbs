@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Crayv'n Crumbs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {margin:0;font-family:sans-serif;background:#faf7f4}
+
+/* HEADER */
+header {
+display:flex;justify-content:space-between;align-items:center;
+padding:15px;background:white;box-shadow:0 2px 10px rgba(0,0,0,0.05)
+}
+.logo {font-size:20px;font-weight:bold;color:#7c5cff}
+
+.icons {display:flex;gap:15px}
+.icon {font-size:22px;cursor:pointer;position:relative}
+
+/* CART BADGE */
+.badge {
+position:absolute;top:-6px;right:-6px;
+background:red;color:white;font-size:10px;
+padding:3px 6px;border-radius:50%
+}
+
+/* HERO */
+.hero {
+height:70vh;display:flex;flex-direction:column;
+justify-content:center;align-items:center;
+color:white;text-align:center;
+background-size:cover;background-position:center
+}
+.hero h1 {font-size:30px;margin:0}
+.hero p {font-size:14px}
+
+/* SEARCH */
+#search {
+width:90%;margin:15px auto;display:block;
+padding:10px;border-radius:8px;border:1px solid #ddd
+}
+
+/* PRODUCTS */
+.section {padding:20px}
+.grid {
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+gap:15px
+}
+.card {
+background:white;padding:10px;border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.05);
+text-align:center
+}
+.card img {
+width:100%;height:120px;
+object-fit:cover;border-radius:8px
+}
+
+/* BUTTON */
+button {
+background:#7c5cff;color:white;
+border:none;padding:8px;border-radius:5px;cursor:pointer
+}
+
+/* CART */
+#cart {
+position:fixed;right:-100%;top:0;
+width:100%;max-width:350px;height:100%;
+background:white;padding:20px;
+transition:0.3s;overflow:auto;z-index:999
+}
+#cart.open {right:0}
+
+/* DELIVERY */
+.delivery {background:#f4e3d7;padding:25px;text-align:center}
+
+/* REVIEWS */
+.reviews {padding:20px}
+.review-box {
+background:white;padding:10px;margin-bottom:10px;
+border-radius:8px
+}
+
+/* FOOTER */
+.footer {text-align:center;padding:15px;font-size:12px;color:#777}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">Crayv'n Crumbs</div>
+
+<div class="icons">
+<span class="icon">🔍</span>
+
+<span class="icon" onclick="toggleCart()">
+🛒
+<span id="count" class="badge">0</span>
+</span>
+</div>
+</header>
+
+<input id="search" placeholder="Search products..." onkeyup="searchProducts()">
+
+<div class="hero" id="hero">
+<h1>Crayv'n Crumbs</h1>
+<p>Luxury handmade desserts 💜</p>
+</div>
+
+<div class="section">
+<h3>Products</h3>
+<div class="grid" id="products"></div>
+</div>
+
+<div class="delivery">
+<h3>Next Day Delivery</h3>
+<p>
+Khatais require 1-day advance order.<br>
+Brownies & Tea Cakes same day (12PM–8PM)
+</p>
+</div>
+
+<!-- REVIEWS SECTION -->
+<div class="reviews">
+<h3>Customer Reviews ⭐</h3>
+
+<input id="reviewName" placeholder="Your Name"><br><br>
+<select id="rating">
+<option>⭐</option>
+<option>⭐⭐</option>
+<option>⭐⭐⭐</option>
+<option>⭐⭐⭐⭐</option>
+<option>⭐⭐⭐⭐⭐</option>
+</select><br><br>
+
+<textarea id="reviewText" placeholder="Write your review..."></textarea><br><br>
+
+<button onclick="addReview()">Submit Review</button>
+
+<div id="reviewList"></div>
+</div>
+
+<div class="footer">
+Delivery charges should be paid by customers upon delivery.
+</div>
+
+<!-- CART -->
+<div id="cart">
+<h3>Your Cart</h3>
+<div id="cartItems"></div>
+<h3 id="total">Total Rs 0</h3>
+
+<input id="name" placeholder="Name"><br><br>
+<input id="phone" placeholder="Phone"><br><br>
+<textarea id="address" placeholder="Address"></textarea><br><br>
+
+<h4>Payment</h4>
+<p>IBAN: PK55 MEZN 0028010104563491</p>
+<p>Account Name: TAHIRA BIBI</p>
+
+<button onclick="checkout()">Checkout</button>
+</div>
+
+<script>
+
+/* PRODUCTS */
+let products = [
+
+{name:"Brownie Box of 4", price:680, img:"brownie1.jpg", desc:"Rich, fudgy brownies with a soft gooey center."},
+{name:"Brownie Box of 6", price:1020, img:"brownie2.jpg", desc:"Perfect balance of crisp edges and chocolate indulgence."},
+{name:"Brownie Box of 8", price:1360, img:"brownie3.jpg", desc:"Dense, moist brownies crafted for true chocolate lovers."},
+{name:"Brownie Box of 10", price:1690, img:"brownie4.jpg", desc:"A generous box of decadent, bakery-style brownies."},
+
+{name:"Plain Small", price:500, img:"plain1.jpg", desc:"Soft, buttery tea cake — light, fluffy and comforting."},
+{name:"Plain Large", price:1000, img:"plain2.jpg", desc:"Classic vanilla tea cake baked to golden perfection."},
+
+{name:"Marble Small", price:600, img:"marble1.jpg", desc:"Swirls of chocolate and vanilla in every soft bite."},
+{name:"Marble Large", price:1200, img:"marble2.jpg", desc:"Elegant marble cake with rich cocoa ribbons."},
+
+{name:"Khatai 1KG", price:2500, img:"khatai1.jpg", desc:"Traditional desi khatai — crumbly, buttery & aromatic."},
+{name:"Khatai 1/2KG", price:1250, img:"khatai2.jpg", desc:"Melt-in-mouth biscuits with a nostalgic homemade touch."}
+];
+
+let cart=[];
+let reviews=[];
+
+/* LOAD PRODUCTS */
+function loadProducts(list){
+let html="";
+list.forEach((p,i)=>{
+html+=`
+<div class="card">
+<img src="${p.img}">
+<p style="font-weight:bold;">${p.name}</p>
+<p style="font-size:12px;color:#777;">${p.desc}</p>
+<p><b>Rs ${p.price}</b></p>
+<button onclick="add(${i})">Add</button>
+</div>`;
+});
+document.getElementById("products").innerHTML=html;
+}
+loadProducts(products);
+
+/* SEARCH */
+function searchProducts(){
+let q=document.getElementById("search").value.toLowerCase();
+let filtered=products.filter(p=>p.name.toLowerCase().includes(q));
+loadProducts(filtered);
+}
+
+/* CART */
+function add(i){
+let item=products[i];
+let found=cart.find(c=>c.name==item.name);
+if(found) found.qty++;
+else cart.push({...item,qty:1});
+updateCart();
+}
+
+function updateCart(){
+let html="", total=0, count=0;
+cart.forEach((c,i)=>{
+let t=c.price*c.qty;
+total+=t; count+=c.qty;
+
+html+=`
+<div>
+${c.name}<br>
+Rs ${c.price} x ${c.qty} = ${t}<br>
+<button onclick="change(${i},1)">+</button>
+<button onclick="change(${i},-1)">-</button>
+<button onclick="removeItem(${i})">❌</button>
+</div><hr>`;
+});
+
+document.getElementById("cartItems").innerHTML=html;
+document.getElementById("total").innerText="Total Rs "+total;
+document.getElementById("count").innerText=count;
+}
+
+function change(i,val){
+cart[i].qty+=val;
+if(cart[i].qty<=0) cart.splice(i,1);
+updateCart();
+}
+
+function removeItem(i){
+cart.splice(i,1);
+updateCart();
+}
+
+function toggleCart(){
+document.getElementById("cart").classList.toggle("open");
+}
+
+/* CHECKOUT */
+function checkout(){
+let msg="Order:%0A";
+cart.forEach(c=>{
+msg+=`${c.name} x ${c.qty}%0A`;
+});
+msg+=`Name: ${name.value}%0APhone: ${phone.value}%0AAddress: ${address.value}`;
+window.open("https://wa.me/923164628118?text="+msg);
+}
+
+/* REVIEWS */
+function addReview(){
+let name=document.getElementById("reviewName").value;
+let text=document.getElementById("reviewText").value;
+let rating=document.getElementById("rating").value;
+
+if(name && text){
+reviews.push({name,text,rating});
+displayReviews();
+}
+}
+
+function displayReviews(){
+let html="";
+reviews.forEach(r=>{
+html+=`
+<div class="review-box">
+<b>${r.name}</b> ${r.rating}<br>
+${r.text}
+</div>`;
+});
+document.getElementById("reviewList").innerHTML=html;
+}
+
+/* HERO SLIDER */
+let imgs=["brownie1.jpg","plain1.jpg","khatai1.jpg"];
+let i=0;
+setInterval(()=>{
+i=(i+1)%imgs.length;
+document.getElementById("hero").style.backgroundImage=`url(${imgs[i]})`;
+},3000);
+
+</script>
+
+</body>
+</html>
